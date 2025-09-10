@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Eventos - UFPR Litoral</title>
+    <link href='https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css' rel="stylesheet">
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.css' rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --ufpr-blue: #0b3861;
+            --ufpr-green: #4caf50;
+            --ufpr-light: #f8f9fa;
+        }
+        
+        body {
+            background-color: #f5f7f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--ufpr-blue), #1e5cb3);
+            color: white;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            margin-right: 15px;
+        }
+        
+        .brand {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+            border: none;
+        }
+        
+        .card-header {
+            background: linear-gradient(120deg, #f8f9fa, #e9ecef);
+            border-bottom: 1px solid #dee2e6;
+            font-weight: 600;
+            padding: 15px 20px;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        
+        .btn-primary {
+            background-color: var(--ufpr-blue);
+            border-color: var(--ufpr-blue);
+        }
+        
+        .btn-primary:hover {
+            background-color: #0a2e4e;
+            border-color: #0a2e4e;
+        }
+        
+        .btn-success {
+            background-color: var(--ufpr-green);
+            border-color: var(--ufpr-green);
+        }
+        
+        .form-section {
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .calendar-container {
+            padding: 15px;
+            background-color: white;
+            border-radius: 10px;
+        }
+        
+        .event-badge {
+            font-size: 0.75rem;
+            padding: 0.35em 0.65em;
+        }
+        
+        .required-field::after {
+            content: "*";
+            color: red;
+            margin-left: 4px;
+        }
+        
+        .event-card {
+            transition: transform 0.2s;
+        }
+        
+        .event-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .event-teatro {
+            border-left: 4px solid #dc3545;
+        }
+        
+        .event-sala-paulo-freire {
+            border-left: 4px solid #0d6efd;
+        }
+        
+        .event-nte {
+            border-left: 4px solid #ffc107;
+        }
+        
+        .event-interblocos {
+            border-left: 4px solid #198754;
+        }
+        
+        .fc-event {
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .brand {
+                font-size: 1.4rem;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+        }
+        
+        .conflict-warning {
+            display: none;
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        
+        .file-upload {
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-upload:hover {
+            border-color: var(--ufpr-blue);
+            background-color: #e9f0f9;
+        }
+        
+        .file-name {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo-container">
+                <div class="logo">
+                    <i class="fas fa-university"></i>
+                </div>
+                <div class="brand">
+                    UFPR Litoral - Sistema de Gestão de Eventos
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-5">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-calendar-plus me-2"></i>Cadastro de Evento
+                    </div>
+                    <div class="card-body">
+                        <form id="eventForm">
+                            <div class="form-section">
+                                <h5 class="mb-3"><i class="fas fa-info-circle me-2"></i>Informações do Evento</h5>
+                                
+                                <div class="mb-3">
+                                    <label for="eventName" class="form-label required-field">Nome do Evento</label>
+                                    <input type="text" class="form-control" id="eventName" required>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="startDateTime" class="form-label required-field">Início</label>
+                                        <input type="datetime-local" class="form-control" id="startDateTime" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="endDateTime" class="form-label required-field">Término</label>
+                                        <input type="datetime-local" class="form-control" id="endDateTime" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="eventLocation" class="form-label required-field">Local</label>
+                                    <select class="form-select" id="eventLocation" required>
+                                        <option value="">Selecione o local...</option>
+                                        <option value="Teatro">Teatro</option>
+                                        <option value="Sala Paulo Freire">Sala Paulo Freire</option>
+                                        <option value="NTE">NTE</option>
+                                        <option value="Interblocos">Interblocos</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="eventDescription" class="form-label required-field">Descrição Detalhada</label>
+                                    <textarea class="form-control" id="eventDescription" rows="3" required></textarea>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Arte do Evento (PDF)</label>
+                                    <div class="file-upload" id="fileUploadArea">
+                                        <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i>
+                                        <p class="mb-0">Clique para selecionar ou arraste o arquivo PDF</p>
+                                        <input type="file" id="eventArt" accept=".pdf" hidden required>
+                                        <div class="file-name" id="fileName">Nenhum arquivo selecionado</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Webconferência</label>
+                                    <div>
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="webconference" id="webconfYes" value="yes">
+                                            <label class="form-check-label" for="webconfYes">Sim</label>
+                                        </div>
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="webconference" id="webconfNo" value="no" checked>
+                                            <label class="form-check-label" for="webconfNo">Não</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3" id="platformSection" style="display: none;">
+                                    <label for="webPlatform" class="form-label">Plataforma</label>
+                                    <select class="form-select" id="webPlatform">
+                                        <option value="">Selecione a plataforma...</option>
+                                        <option value="Zoom">Zoom</option>
+                                        <option value="Google Meet">Google Meet</option>
+                                        <option value="Microsoft Teams">Microsoft Teams</option>
+                                        <option value="Outra">Outra</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-section">
+                                <h5 class="mb-3"><i class="fas fa-user me-2"></i>Informações do Solicitante</h5>
+                                
+                                <div class="mb-3">
+                                    <label for="requesterName" class="form-label required-field">Nome</label>
+                                    <input type="text" class="form-control" id="requesterName" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="requesterEmail" class="form-label required-field">E-mail</label>
+                                    <input type="email" class="form-control" id="requesterEmail" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="requesterPhone" class="form-label required-field">Telefone</label>
+                                    <input type="tel" class="form-control" id="requesterPhone" required>
+                                </div>
+                            </div>
+                            
+                            <div class="conflict-warning" id="conflictWarning">
+                                <i class="fas fa-exclamation-triangle me-1"></i>
+                                <span id="conflictMessage">Já existe um evento agendado para este local no horário selecionado.</span>
+                            </div>
+                            
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-save me-2"></i>Salvar Evento
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-7">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-calendar-alt me-2"></i>Calendário de Eventos</span>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="toggleView">
+                            <label class="form-check-label" for="toggleView">Visualização em Lista</label>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="calendarView">
+                            <div class="calendar-container">
+                                <div id="calendar"></div>
+                            </div>
+                        </div>
+                        <div id="listView" style="display: none;">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Evento</th>
+                                            <th>Data/Hora</th>
+                                            <th>Local</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="eventsList">
+                                        <!-- Eventos serão carregados aqui -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <i class="fas fa-list me-2"></i>Próximos Eventos
+                    </div>
+                    <div class="card-body" id="upcomingEvents">
+                        <!-- Eventos próximos serão carregados aqui -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para visualização/edição de evento -->
+    <div class="modal fade" id="eventModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Detalhes do Evento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- Conteúdo do modal será preenchido via JavaScript -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                    <button type="button" class="btn btn-primary" id="editEventBtn">Editar</button>
+                    <button type="button" class="btn btn-danger" id="deleteEventBtn">Excluir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-light text-center py-3 mt-5">
+        <div class="container">
+            <p class="mb-0">Sistema de Gestão de Eventos - UFPR Litoral &copy; 2023</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/locales/pt-br.js"></script>
+    
+    <script>
+        // Variáveis globais
+        let events = JSON.parse(localStorage.getItem('ufprEvents')) || [];
+        let currentEventId = null;
+        let calendar;
+
+        // Inicialização quando o DOM estiver carregado
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCalendar();
+            loadEvents();
+            setupEventListeners();
+            checkForConflicts();
+        });
+
+        // Inicializar o calendário
+        function initializeCalendar() {
+            const calendarEl = document.getElementById('calendar');
+            
+            calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'pt-br',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                events: events.map(event => ({
+                    id: event.id,
+                    title: event.name,
+                    start: event.startDateTime,
+                    end: event.endDateTime,
+                    extendedProps: {
+                        location: event.location,
+                        description: event.description,
+                        requester: event.requesterName,
+                        email: event.requesterEmail,
+                        phone: event.requesterPhone,
+                        webconference: event.webconference,
+                        platform: event.platform,
+                        art: event.art
+                    },
+                    backgroundColor: getEventColor(event.location),
+                    borderColor: getEventColor(event.location)
+                })),
+                eventClick: function(info) {
+                    showEventDetails(info.event);
+                },
+                eventDidMount: function(info) {
+                    info.el.title = `${info.event.title} - ${info.event.extendedProps.location}`;
+                }
+            });
+
+            calendar.render();
+        }
+
+        // Configurar listeners de eventos
+        function setupEventListeners() {
+            // Alternar entre visualização de calendário e lista
+            document.getElementById('toggleView').addEventListener('change', function() {
+                const calendarView = document.getElementById('calendarView');
+                const listView = document.getElementById('listView');
+                
+                if (this.checked) {
+                    calendarView.style.display = 'none';
+                    listView.style.display = 'block';
+                    loadEventsList();
+                } else {
+                    calendarView.style.display = 'block';
+                    listView.style.display = 'none';
+                }
+            });
+
+            // Mostrar/ocultar seleção de plataforma conforme seleção de webconferência
+            document.querySelectorAll('input[name="webconference"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const platformSection = document.getElementById('platformSection');
+                    platformSection.style.display = this.value === 'yes' ? 'block' : 'none';
+                    
+                    if (this.value === 'no') {
+                        document.getElementById('webPlatform').value = '';
+                    }
+                });
+            });
+
+            // Upload de arquivo
+            const fileUploadArea = document.getElementById('fileUploadArea');
+            const fileInput = document.getElementById('eventArt');
+            const fileName = document.getElementById('fileName');
+            
+            fileUploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    const file = this.files[0];
+                    if (file.type !== 'application/pdf') {
+                        alert('Por favor, selecione um arquivo PDF.');
+                        this.value = '';
+                        fileName.textContent = 'Nenhum arquivo selecionado';
+                    } else {
+                        fileName.textContent = file.name;
+                    }
+                }
+            });
+
+            // Arrastar e soltar arquivo
+            fileUploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#0b3861';
+                this.style.backgroundColor = '#e9f0f9';
+            });
+            
+            fileUploadArea.addEventListener('dragleave', function() {
+                this.style.borderColor = '#dee2e6';
+                this.style.backgroundColor = '#f8f9fa';
+            });
+            
+            fileUploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#dee2e6';
+                this.style.backgroundColor = '#f8f9fa';
+                
+                if (e.dataTransfer.files.length) {
+                    const file = e.dataTransfer.files[0];
+                    if (file.type === 'application/pdf') {
+                        fileInput.files = e.dataTransfer.files;
+                        fileName.textContent = file.name;
+                    } else {
+                        alert('Por favor, solte um arquivo PDF.');
+                    }
+                }
+            });
+
+            // Verificar conflitos ao alterar data/hora ou local
+            ['startDateTime', 'endDateTime', 'eventLocation'].forEach(id => {
+                document.getElementById(id).addEventListener('change', checkForConflicts);
+            });
+
+            // Envio do formulário
+            document.getElementById('eventForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveEvent();
+            });
+
+            // Botões do modal
+            document.getElementById('editEventBtn').addEventListener('click', function() {
+                if (currentEventId) {
+                    editEvent(currentEventId);
+                }
+            });
+            
+            document.getElementById('deleteEventBtn').addEventListener('click', function() {
+                if (currentEventId) {
+                    deleteEvent(currentEventId);
+                }
+            });
+        }
+
+        // Verificar conflitos de agendamento
+        function checkForConflicts() {
+            const startDateTime = document.getElementById('startDateTime').value;
+            const endDateTime = document.getElementById('endDateTime').value;
+            const location = document.getElementById('eventLocation').value;
+            const warning = document.getElementById('conflictWarning');
+            
+            if (!startDateTime || !endDateTime || !location) {
+                warning.style.display = 'none';
+                return;
+            }
+            
+            const start = new Date(startDateTime);
+            const end = new Date(endDateTime);
+            
+            // Verificar se há eventos no mesmo local com sobreposição de horário
+            const hasConflict = events.some(event => {
+                if (event.location !== location) return false;
+                if (event.id === currentEventId) return false; // Ignorar o evento atual em caso de edição
+                
+                const eventStart = new Date(event.startDateTime);
+                const eventEnd = new Date(event.endDateTime);
+                
+                return (start < eventEnd && end > eventStart);
+            });
+            
+            if (hasConflict) {
+                warning.style.display = 'block';
+            } else {
+                warning.style.display = 'none';
+            }
+        }
+
+        // Salvar evento
+        function saveEvent() {
+            if (document.getElementById('conflictWarning').style.display === 'block') {
+                alert('Não é possível salvar o evento devido a conflito de agendamento. Por favor, escolha outro horário ou local.');
+                return;
+            }
+            
+            const eventArt = document.getElementById('eventArt').files[0];
+            if (!eventArt) {
+                alert('Por favor, faça o upload da arte do evento em PDF.');
+                return;
+            }
+            
+            // Gerar ID único para o evento
+            const eventId = currentEventId || Date.now().toString();
+            
+            const event = {
+                id: eventId,
+                name: document.getElementById('eventName').value,
+                startDateTime: document.getElementById('startDateTime').value,
+                endDateTime: document.getElementById('endDateTime').value,
+                location: document.getElementById('eventLocation').value,
+                description: document.getElementById('eventDescription').value,
+                requesterName: document.getElementById('requesterName').value,
+                requesterEmail: document.getElementById('requesterEmail').value,
+                requesterPhone: document.getElementById('requesterPhone').value,
+                webconference: document.querySelector('input[name="webconference"]:checked').value,
+                platform: document.getElementById('webPlatform').value,
+                art: eventArt.name
+            };
+            
+            // Se for uma edição, remover o evento antigo
+            if (currentEventId) {
+                events = events.filter(e => e.id !== currentEventId);
+            }
+            
+            // Adicionar o novo evento
+            events.push(event);
+            
+            // Salvar no localStorage
+            localStorage.setItem('ufprEvents', JSON.stringify(events));
+            
+            // Enviar confirmação por e-mail (simulado)
+            sendConfirmationEmail(event);
+            
+            // Recarregar a visualização
+            loadEvents();
+            
+            // Limpar formulário
+            resetForm();
+            
+            // Mostrar mensagem de sucesso
+            alert(`Evento ${currentEventId ? 'atualizado' : 'cadastrado'} com sucesso!`);
+            currentEventId = null;
+        }
+
+        // Carregar eventos no calendário e na lista
+        function loadEvents() {
+            // Atualizar calendário
+            calendar.removeAllEvents();
+            events.forEach(event => {
+                calendar.addEvent({
+                    id: event.id,
+                    title: event.name,
+                    start: event.startDateTime,
+                    end: event.endDateTime,
+                    extendedProps: {
+                        location: event.location,
+                        description: event.description,
+                        requester: event.requesterName,
+                        email: event.requesterEmail,
+                        phone: event.requesterPhone,
+                        webconference: event.webconference,
+                        platform: event.platform,
+                        art: event.art
+                    },
+                    backgroundColor: getEventColor(event.location),
+                    borderColor: getEventColor(event.location)
+                });
+            });
+            
+            // Carregar próximos eventos
+            loadUpcomingEvents();
+            
+            // Se a visualização de lista estiver ativa, recarregá-la
+            if (document.getElementById('toggleView').checked) {
+                loadEventsList();
+            }
+        }
+
+        // Carregar lista de eventos
+        function loadEventsList() {
+            const eventsList = document.getElementById('eventsList');
+            eventsList.innerHTML = '';
+            
+            // Ordenar eventos por data
+            const sortedEvents = [...events].sort((a, b) => 
+                new Date(a.startDateTime) - new Date(b.startDateTime)
+            );
+            
+            sortedEvents.forEach(event => {
+                const startDate = new Date(event.startDateTime);
+                const endDate = new Date(event.endDateTime);
+                
+                const row = document.createElement('tr');
+                row.className = `event-${event.location.toLowerCase().replace(/\s+/g, '-')}`;
+                
+                row.innerHTML = `
+                    <td>${event.name}</td>
+                    <td>${formatDateTime(startDate)} - ${formatTime(endDate)}</td>
+                    <td><span class="badge event-badge bg-secondary">${event.location}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary view-event" data-id="${event.id}">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary edit-event" data-id="${event.id}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger delete-event" data-id="${event.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                
+                eventsList.appendChild(row);
+            });
+            
+            // Adicionar event listeners aos botões
+            document.querySelectorAll('.view-event').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const eventId = this.getAttribute('data-id');
+                    showEventDetailsById(eventId);
+                });
+            });
+            
+            document.querySelectorAll('.edit-event').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const eventId = this.getAttribute('data-id');
+                    loadEventToForm(eventId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-event').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const eventId = this.getAttribute('data-id');
+                    deleteEvent(eventId);
+                });
+            });
+        }
+
+        // Carregar próximos eventos
+        function loadUpcomingEvents() {
+            const upcomingEventsContainer = document.getElementById('upcomingEvents');
+            upcomingEventsContainer.innerHTML = '';
+            
+            // Filtrar eventos futuros
+            const now = new Date();
+            const upcoming = events
+                .filter(event => new Date(event.startDateTime) > now)
+                .sort((a, b) => new Date(a.startDateTime) - new Date(b.startDateTime))
+                .slice(0, 5); // Limitar a 5 eventos
+            
+            if (upcoming.length === 0) {
+                upcomingEventsContainer.innerHTML = '<p class="text-center text-muted">Nenhum evento próximo.</p>';
+                return;
+            }
+            
+            upcoming.forEach(event => {
+                const startDate = new Date(event.startDateTime);
+                const endDate = new Date(event.endDateTime);
+                
+                const eventCard = document.createElement('div');
+                eventCard.className = `card event-card mb-2 event-${event.location.toLowerCase().replace(/\s+/g, '-')}`;
+                
+                eventCard.innerHTML = `
+                    <div class="card-body py-2">
+                        <h6 class="card-title mb-1">${event.name}</h6>
+                        <p class="card-text mb-1 small">
+                            <i class="fas fa-calendar-alt me-1"></i>${formatDate(startDate)}
+                            <i class="fas fa-clock ms-2 me-1"></i>${formatTime(startDate)} - ${formatTime(endDate)}
+                        </p>
+                        <p class="card-text mb-0 small">
+                            <i class="fas fa-map-marker-alt me-1"></i>${event.location}
+                        </p>
+                    </div>
+                `;
+                
+                eventCard.addEventListener('click', () => showEventDetailsById(event.id));
+                upcomingEventsContainer.appendChild(eventCard);
+            });
+        }
+
+        // Mostrar detalhes do evento no modal
+        function showEventDetails(calendarEvent) {
+            const event = events.find(e => e.id === calendarEvent.id);
+            if (!event) return;
+            
+            showEventDetailsById(event.id);
+        }
+        
+        function showEventDetailsById(eventId) {
+            const event = events.find(e => e.id === eventId);
+            if (!event) return;
+            
+            const startDate = new Date(event.startDateTime);
+            const endDate = new Date(event.endDateTime);
+            
+            document.getElementById('modalTitle').textContent = event.name;
+            
+            let modalContent = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Data:</strong> ${formatDate(startDate)}</p>
+                        <p><strong>Horário:</strong> ${formatTime(startDate)} - ${formatTime(endDate)}</p>
+                        <p><strong>Local:</strong> ${event.location}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Solicitante:</strong> ${event.requesterName}</p>
+                        <p><strong>E-mail:</strong> ${event.requesterEmail}</p>
+                        <p><strong>Telefone:</strong> ${event.requesterPhone}</p>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <p><strong>Descrição:</strong></p>
+                        <p>${event.description}</p>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <p><strong>Webconferência:</strong> ${event.webconference === 'yes' ? 'Sim' : 'Não'}</p>
+            `;
+            
+            if (event.webconference === 'yes') {
+                modalContent += `<p><strong>Plataforma:</strong> ${event.platform || 'Não especificada'}</p>`;
+            }
+            
+            modalContent += `
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Arte do evento:</strong> ${event.art}</p>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('modalBody').innerHTML = modalContent;
+            currentEventId = eventId;
+            
+            const modal = new bootstrap.Modal(document.getElementById('eventModal'));
+            modal.show();
+        }
+
+        // Carregar evento no formulário para edição
+        function loadEventToForm(eventId) {
+            const event = events.find(e => e.id === eventId);
+            if (!event) return;
+            
+            currentEventId = eventId;
+            
+            // Preencher formulário com os dados do evento
+            document.getElementById('eventName').value = event.name;
+            document.getElementById('startDateTime').value = event.startDateTime.replace(' ', 'T');
+            document.getElementById('endDateTime').value = event.endDateTime.replace(' ', 'T');
+            document.getElementById('eventLocation').value = event.location;
+            document.getElementById('eventDescription').value = event.description;
+            document.getElementById('requesterName').value = event.requesterName;
+            document.getElementById('requesterEmail').value = event.requesterEmail;
+            document.getElementById('requesterPhone').value = event.requesterPhone;
+            
+            // Configurar webconferência
+            document.querySelector(`input[name="webconference"][value="${event.webconference}"]`).checked = true;
+            if (event.webconference === 'yes') {
+                document.getElementById('platformSection').style.display = 'block';
+                document.getElementById('webPlatform').value = event.platform || '';
+            } else {
+                document.getElementById('platformSection').style.display = 'none';
+            }
+            
+            // Configurar arquivo (simulado)
+            document.getElementById('fileName').textContent = event.art;
+            
+            // Verificar conflitos
+            checkForConflicts();
+            
+            // Rolar para o topo do formulário
+            document.querySelector('.card-body').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Editar evento
+        function editEvent(eventId) {
+            loadEventToForm(eventId);
+            
+            // Fechar o modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('eventModal'));
+            modal.hide();
+        }
+
+        // Excluir evento
+        function deleteEvent(eventId) {
+            if (!confirm('Tem certeza que deseja excluir este evento?')) return;
+            
+            events = events.filter(e => e.id !== eventId);
+            localStorage.setItem('ufprEvents', JSON.stringify(events));
+            
+            // Se estava editando este evento, limpar o formulário
+            if (currentEventId === eventId) {
+                resetForm();
+                currentEventId = null;
+            }
+            
+            // Recarregar eventos
+            loadEvents();
+            
+            // Fechar o modal se estiver aberto
+            const modal = bootstrap.Modal.getInstance(document.getElementById('eventModal'));
+            if (modal) modal.hide();
+            
+            alert('Evento excluído com sucesso!');
+        }
+
+        // Limpar formulário
+        function resetForm() {
+            document.getElementById('eventForm').reset();
+            document.getElementById('platformSection').style.display = 'none';
+            document.getElementById('fileName').textContent = 'Nenhum arquivo selecionado';
+            document.getElementById('conflictWarning').style.display = 'none';
+        }
+
+        // Enviar e-mail de confirmação (simulado)
+        function sendConfirmationEmail(event) {
+            console.log('E-mail de confirmação enviado para:', event.requesterEmail);
+            console.log('Assunto: Confirmação de evento - ' + event.name);
+            console.log('Corpo do e-mail:');
+            console.log(`
+                Prezado(a) ${event.requesterName},
+                
+                Seu evento "${event.name}" foi ${currentEventId ? 'atualizado' : 'cadastrado'} com sucesso no sistema de eventos da UFPR Litoral.
+                
+                Data: ${formatDate(new Date(event.startDateTime))}
+                Horário: ${formatTime(new Date(event.startDateTime))} - ${formatTime(new Date(event.endDateTime))}
+                Local: ${event.location}
+                
+                Atenciosamente,
+                Sistema de Gestão de Eventos - UFPR Litoral
+            `);
+            
+            // Em uma implementação real, aqui seria feita uma integração com um serviço de e-mail
+        }
+
+        // Funções auxiliares
+        function getEventColor(location) {
+            switch (location) {
+                case 'Teatro': return '#dc3545';
+                case 'Sala Paulo Freire': return '#0d6efd';
+                case 'NTE': return '#ffc107';
+                case 'Interblocos': return '#198754';
+                default: return '#6c757d';
+            }
+        }
+        
+        function formatDate(date) {
+            return date.toLocaleDateString('pt-BR');
+        }
+        
+        function formatTime(date) {
+            return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+        
+        function formatDateTime(date) {
+            return `${formatDate(date)} ${formatTime(date)}`;
+        }
+    </script>
+</body>
+</html>
